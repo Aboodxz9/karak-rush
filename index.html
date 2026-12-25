@@ -12,7 +12,7 @@
 <style>
 :root{color-scheme:light}
 html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#f6d9a6;color:#17323c;font:600 17px/1.45 ui-rounded,system-ui,-apple-system,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-canvas{position:fixed;left:var(--x,0);top:var(--y,0);width:var(--w,100%)!important;height:var(--h,100%)!important;display:block;outline:0;touch-action:none}
+canvas{position:fixed!important;left:var(--x,0)!important;top:var(--y,0)!important;width:var(--w,100%)!important;height:var(--h,100%)!important;display:block;outline:0;touch-action:none;transform:var(--turn,none);transform-origin:0 0}
 #room,#edge{position:fixed;inset:0;visibility:hidden;pointer-events:none}
 #edge{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#ffe3bd 0 58%,#fbeccb 58% 66%,#f6dcae 66% 76%,#f0cf98 76%)}
@@ -34,7 +34,7 @@ canvas{position:fixed;left:var(--x,0);top:var(--y,0);width:var(--w,100%)!importa
 {
 const msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),load=document.getElementById('load');
 const fail=t=>{load.hidden=false;load.style.display='grid';msg.textContent=t};
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3922268,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4802284,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
 // some iPhones number fingers below zero, which the engine reads as "no finger": hand it 0, 1, 2 instead
 if(window.Touch){
   const real=Object.getOwnPropertyDescriptor(Touch.prototype,'identifier').get, slots=new Map();
@@ -58,7 +58,18 @@ addEventListener('contextmenu',e=>e.preventDefault());
 // of this page, so measure what is really on the screen and hand the engine that.
 const room=document.getElementById('room'),edge=document.getElementById('edge'),style=document.documentElement.style;
 const size={w:innerWidth,h:innerHeight};
-window.krEdge={l:0,t:0,r:0,b:0,w:size.w,h:size.h};       // what the island and round corners cover, for the game
+// The camera behind the bike needs a wide picture. On a phone held upright the page then lies on its side,
+// so turning the phone is enough even while its rotation is locked. Touches are turned the same way.
+const canvas=document.getElementById('canvas'),box=canvas.getBoundingClientRect.bind(canvas),flip={on:false,x:0,y:0};
+canvas.getBoundingClientRect=()=>flip.on?new DOMRect(0,0,size.w,size.h):box();
+for(const kind of [window.Touch,window.MouseEvent])if(kind){
+  const X=Object.getOwnPropertyDescriptor(kind.prototype,'clientX'),Y=Object.getOwnPropertyDescriptor(kind.prototype,'clientY');
+  if(X&&Y&&X.get&&X.configurable){
+    Object.defineProperty(kind.prototype,'clientX',{configurable:true,enumerable:true,get(){return flip.on?Y.get.call(this)-flip.y:X.get.call(this)}});
+    Object.defineProperty(kind.prototype,'clientY',{configurable:true,enumerable:true,get(){return flip.on?flip.x-X.get.call(this):Y.get.call(this)}});
+  }
+}
+window.krEdge={l:0,t:0,r:0,b:0,w:size.w,h:size.h,wide:false,look:()=>measure()};       // what the island and round corners cover, for the game
 for(const [name,key] of [['innerWidth','w'],['innerHeight','h']])try{Object.defineProperty(window,name,{configurable:true,get:()=>size[key]})}catch(e){}
 let shown=null;
 const measure=()=>{
@@ -68,8 +79,11 @@ const measure=()=>{
   if(shown&&Math.abs(shown.of.width-r.width)<1&&Math.abs(shown.of.height-r.height)<1){
     const s=shown.part;x=Math.max(0,s.left);y=Math.max(0,s.top);w=Math.min(w-x,s.width);h=Math.min(h-y,s.height)}
   w=Math.floor(w+.01);h=Math.floor(h+.01);if(w<80||h<80)return;
-  size.w=w;size.h=h;
-  for(const [k,n] of [['--x',x],['--y',y],['--w',w],['--h',h]])style.setProperty(k,n+'px');
+  const side=window.krEdge.wide&&h>w&&matchMedia('(pointer:coarse)').matches;
+  flip.on=side;flip.x=x+w;flip.y=y;
+  size.w=side?h:w;size.h=side?w:h;
+  for(const [k,n] of [['--x',side?x+w:x],['--y',y],['--w',size.w],['--h',size.h]])style.setProperty(k,n+'px');
+  style.setProperty('--turn',side?'rotate(90deg)':'none');
   const c=getComputedStyle(edge),e=window.krEdge,px=k=>parseFloat(c[k])||0;
   let l=px('paddingLeft'),t=px('paddingTop'),q=px('paddingRight'),b=px('paddingBottom');
   // an iPhone page that fills the whole glass lies under the island, whether or not it is told so
@@ -78,7 +92,8 @@ const measure=()=>{
     if(w>h&&w>=long-2){l=Math.max(l,56);q=Math.max(q,56);b=Math.max(b,14)}
     if(h>w&&h>=long-2){t=Math.max(t,54);b=Math.max(b,28)}
   }
-  e.l=l;e.t=t;e.r=q;e.b=b;e.w=w;e.h=h;
+  if(side)[l,t,q,b]=[t,q,b,l];                        // the top of the phone is now the left of the picture
+  e.l=l;e.t=t;e.r=q;e.b=b;e.w=size.w;e.h=size.h;
 };
 const watch=window.IntersectionObserver&&new IntersectionObserver(list=>{
   const last=list[list.length-1],part=last.intersectionRect,of=last.boundingClientRect;
