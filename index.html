@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Karak Rush</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Deliver karak across a paper Dubai before the clock runs out.">
+<meta property="og:title" content="Karak Rush">
+<meta property="og:description" content="Deliver karak across a paper Dubai before the clock runs out.">
+<meta property="og:image" content="https://aboodxz9.github.io/karak-rush/cover.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+:root{color-scheme:light}
+html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#f6d9a6;color:#17323c;font:600 17px/1.45 ui-rounded,system-ui,-apple-system,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;left:var(--x,0);top:var(--y,0);width:var(--w,100%)!important;height:var(--h,100%)!important;display:block;outline:0;touch-action:none}
+#room,#edge{position:fixed;inset:0;visibility:hidden;pointer-events:none}
+#edge{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#ffe3bd 0 58%,#fbeccb 58% 66%,#f6dcae 66% 76%,#f0cf98 76%)}
+#load h1{margin:0;font-size:clamp(64px,21vw,128px);line-height:1;letter-spacing:.01em;font-weight:900;text-transform:uppercase;-webkit-text-stroke:.14em #fffdf6;paint-order:stroke fill;filter:drop-shadow(0 5px 0 rgba(23,50,60,.22))}
+#load h1 b{display:block;white-space:nowrap;font-weight:inherit}
+#load h1 span{display:inline-block}
+#load p{margin:0;max-width:34ch}
+#bar{width:min(280px,72vw);height:16px;padding:4px;background:#fffdf6;clip-path:polygon(0 4%,50% 0,100% 6%,99% 95%,45% 100%,1% 94%)}
+#bar i{display:block;height:100%;width:0;background:#e4432d}
+</style>
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Karak Rush game">Your browser can't show this game.</canvas>
+<div id="room"></div><div id="edge"></div>
+<div id="load" role="status"><h1 aria-label="Karak Rush"><b><span aria-hidden="true" style="color:#e4432d;transform:rotate(-3deg)">K</span><span aria-hidden="true" style="color:#e0690c;transform:rotate(2deg)">a</span><span aria-hidden="true" style="color:#1c86a8;transform:rotate(-2deg)">r</span><span aria-hidden="true" style="color:#e4432d;transform:rotate(3deg)">a</span><span aria-hidden="true" style="color:#2f9fa8;transform:rotate(-1deg)">k</span></b><b><span aria-hidden="true" style="color:#e0690c;transform:rotate(2deg)">R</span><span aria-hidden="true" style="color:#1c86a8;transform:rotate(-2deg)">u</span><span aria-hidden="true" style="color:#e4432d;transform:rotate(3deg)">s</span><span aria-hidden="true" style="color:#2f9fa8;transform:rotate(-1deg)">h</span></b></h1><div id="bar"><i></i></div><p id="msg">Unfolding the city…</p></div>
+<script src="index.js"></script>
+<script>
+{
+const msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),load=document.getElementById('load');
+const fail=t=>{load.hidden=false;load.style.display='grid';msg.textContent=t};
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1856904,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
+// some iPhones number fingers below zero, which the engine reads as "no finger": hand it 0, 1, 2 instead
+if(window.Touch){
+  const real=Object.getOwnPropertyDescriptor(Touch.prototype,'identifier').get, slots=new Map();
+  const slot=id=>{if(!slots.has(id)){let n=0;const used=[...slots.values()];while(used.includes(n))n++;slots.set(id,n)}return slots.get(id)};
+  Object.defineProperty(Touch.prototype,'identifier',{configurable:true,get(){return slot(real.call(this))}});
+  const lift=e=>{const gone=[...e.changedTouches].map(t=>real.call(t));setTimeout(()=>gone.forEach(id=>slots.delete(id)))};
+  for(const type of ['touchend','touchcancel'])addEventListener(type,lift,true);
+}
+// keys pressed while something else has the focus still reach the game
+for(const type of ['keydown','keyup'])addEventListener(type,e=>{const c=document.getElementById('canvas');if(e.target===c||!e.isTrusted)return;c.focus();c.dispatchEvent(new KeyboardEvent(type,e))},true);
+// the game needs keyboard focus, and a click or tap is the first moment it may ask for it
+addEventListener('pointerdown',()=>document.getElementById('canvas').focus());
+addEventListener('contextmenu',e=>e.preventDefault());
+// The size of the picture. A turning phone can report its old size for a while, and an app can show only part
+// of this page, so measure what is really on the screen and hand the engine that.
+const room=document.getElementById('room'),edge=document.getElementById('edge'),style=document.documentElement.style;
+const size={w:innerWidth,h:innerHeight};
+window.krEdge={l:0,t:0,r:0,b:0,w:size.w,h:size.h};       // what the island and round corners cover, for the game
+for(const [name,key] of [['innerWidth','w'],['innerHeight','h']])try{Object.defineProperty(window,name,{configurable:true,get:()=>size[key]})}catch(e){}
+let shown=null;
+const measure=()=>{
+  if(scrollX||scrollY)scrollTo(0,0);
+  const r=room.getBoundingClientRect(),v=window.visualViewport;let x=0,y=0,w=r.width,h=r.height;
+  if(v&&Math.abs(v.scale-1)<.01){w=Math.min(w,v.width);h=Math.min(h,v.height)}
+  if(shown&&Math.abs(shown.of.width-r.width)<1&&Math.abs(shown.of.height-r.height)<1){
+    const s=shown.part;x=Math.max(0,s.left);y=Math.max(0,s.top);w=Math.min(w-x,s.width);h=Math.min(h-y,s.height)}
+  w=Math.floor(w+.01);h=Math.floor(h+.01);if(w<80||h<80)return;
+  size.w=w;size.h=h;
+  for(const [k,n] of [['--x',x],['--y',y],['--w',w],['--h',h]])style.setProperty(k,n+'px');
+  const c=getComputedStyle(edge),e=window.krEdge,px=k=>parseFloat(c[k])||0;
+  let l=px('paddingLeft'),t=px('paddingTop'),q=px('paddingRight'),b=px('paddingBottom');
+  // an iPhone page that fills the whole glass lies under the island, whether or not it is told so
+  const long=Math.max(screen.width,screen.height);
+  if(/iPhone/.test(navigator.userAgent)&&long>800){
+    if(w>h&&w>=long-2){l=Math.max(l,56);q=Math.max(q,56);b=Math.max(b,14)}
+    if(h>w&&h>=long-2){t=Math.max(t,54);b=Math.max(b,28)}
+  }
+  e.l=l;e.t=t;e.r=q;e.b=b;e.w=w;e.h=h;
+};
+const watch=window.IntersectionObserver&&new IntersectionObserver(list=>{
+  const last=list[list.length-1],part=last.intersectionRect,of=last.boundingClientRect;
+  shown=part.width>of.width*.4&&part.height>of.height*.4?{part,of}:null;measure();
+},{threshold:Array.from({length:101},(_,i)=>i/100)});
+const look=()=>{measure();if(watch){watch.unobserve(room);watch.observe(room)}};      // asking again always brings a fresh answer
+const again=()=>{look();for(const ms of [60,200,450,900,1600])setTimeout(look,ms)};
+for(const [on,type] of [[window,'resize'],[window,'orientationchange'],[window,'pageshow'],[window.visualViewport,'resize'],[screen.orientation,'change']])if(on&&on.addEventListener)on.addEventListener(type,again);
+again();setInterval(look,1000);
+const missing=Engine.getMissingFeatures({threads:false});
+if(missing.length)fail('This browser is missing something the game needs: '+missing.join(', '));
+else new Engine(config).startGame({onProgress:(now,total)=>{
+  const all=total||Object.values(config.fileSizes||{}).reduce((a,b)=>a+b,0);
+  if(all>0){bar.style.width=Math.min(100,now/all*100)+'%';msg.textContent=now<all?'Loading '+mb(now)+' of '+mb(all)+' MB':'Starting…'}
+}}).then(()=>{load.style.display='none';document.getElementById('canvas').focus()},e=>fail('The game could not start: '+(e&&e.message||e)));
+}
+</script>
+</body>
+</html>
+
