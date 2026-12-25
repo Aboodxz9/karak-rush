@@ -8,11 +8,15 @@
 <meta property="og:title" content="Karak Rush">
 <meta property="og:description" content="Deliver karak across a paper Dubai before the clock runs out.">
 <meta property="og:image" content="https://aboodxz9.github.io/karak-rush/cover.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Karak Rush">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 :root{color-scheme:light}
 html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#f6d9a6;color:#17323c;font:600 17px/1.45 ui-rounded,system-ui,-apple-system,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-canvas{position:fixed!important;left:var(--x,0)!important;top:var(--y,0)!important;width:var(--w,100%)!important;height:var(--h,100%)!important;display:block;outline:0;touch-action:none;transform:var(--turn,none);transform-origin:0 0}
+canvas{position:absolute!important;left:var(--x,0)!important;top:var(--y,0)!important;width:var(--w,100%)!important;height:var(--h,100%)!important;display:block;outline:0;touch-action:none;transform:var(--turn,none);transform-origin:50% 50%}
 #room,#edge{position:fixed;inset:0;visibility:hidden;pointer-events:none}
 #edge{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#ffe3bd 0 58%,#fbeccb 58% 66%,#f6dcae 66% 76%,#f0cf98 76%)}
@@ -21,6 +25,10 @@ canvas{position:fixed!important;left:var(--x,0)!important;top:var(--y,0)!importa
 #load h1 span{display:inline-block}
 #load p{margin:0;max-width:34ch}
 #bar{width:min(280px,72vw);height:16px;padding:4px;background:#fffdf6;clip-path:polygon(0 4%,50% 0,100% 6%,99% 95%,45% 100%,1% 94%)}
+#tip{display:none;align-items:center;gap:10px;font-weight:700}
+#tip i{width:15px;height:26px;border:3px solid #17323c;border-radius:5px;animation:tip 2.4s ease-in-out infinite}
+@keyframes tip{0%,25%{transform:none}55%,85%{transform:rotate(-90deg)}100%{transform:none}}
+@media (orientation:portrait) and (pointer:coarse){#tip{display:flex}}
 #bar i{display:block;height:100%;width:0;background:#e4432d}
 </style>
 
@@ -28,13 +36,13 @@ canvas{position:fixed!important;left:var(--x,0)!important;top:var(--y,0)!importa
 <body>
 <canvas id="canvas" tabindex="0" aria-label="Karak Rush game">Your browser can't show this game.</canvas>
 <div id="room"></div><div id="edge"></div>
-<div id="load" role="status"><h1 aria-label="Karak Rush"><b><span aria-hidden="true" style="color:#e4432d;transform:rotate(-3deg)">K</span><span aria-hidden="true" style="color:#e0690c;transform:rotate(2deg)">a</span><span aria-hidden="true" style="color:#1c86a8;transform:rotate(-2deg)">r</span><span aria-hidden="true" style="color:#e4432d;transform:rotate(3deg)">a</span><span aria-hidden="true" style="color:#2f9fa8;transform:rotate(-1deg)">k</span></b><b><span aria-hidden="true" style="color:#e0690c;transform:rotate(2deg)">R</span><span aria-hidden="true" style="color:#1c86a8;transform:rotate(-2deg)">u</span><span aria-hidden="true" style="color:#e4432d;transform:rotate(3deg)">s</span><span aria-hidden="true" style="color:#2f9fa8;transform:rotate(-1deg)">h</span></b></h1><div id="bar"><i></i></div><p id="msg">Unfolding the city…</p></div>
+<div id="load" role="status"><h1 aria-label="Karak Rush"><b><span aria-hidden="true" style="color:#e4432d;transform:rotate(-3deg)">K</span><span aria-hidden="true" style="color:#e0690c;transform:rotate(2deg)">a</span><span aria-hidden="true" style="color:#1c86a8;transform:rotate(-2deg)">r</span><span aria-hidden="true" style="color:#e4432d;transform:rotate(3deg)">a</span><span aria-hidden="true" style="color:#2f9fa8;transform:rotate(-1deg)">k</span></b><b><span aria-hidden="true" style="color:#e0690c;transform:rotate(2deg)">R</span><span aria-hidden="true" style="color:#1c86a8;transform:rotate(-2deg)">u</span><span aria-hidden="true" style="color:#e4432d;transform:rotate(3deg)">s</span><span aria-hidden="true" style="color:#2f9fa8;transform:rotate(-1deg)">h</span></b></h1><div id="bar"><i></i></div><p id="msg">Unfolding the city…</p><p id="tip"><i></i>Turn your phone sideways</p></div>
 <script src="index.js"></script>
 <script>
 {
 const msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),load=document.getElementById('load');
 const fail=t=>{load.hidden=false;load.style.display='grid';msg.textContent=t};
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4802284,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4803340,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
 // some iPhones number fingers below zero, which the engine reads as "no finger": hand it 0, 1, 2 instead
 if(window.Touch){
   const real=Object.getOwnPropertyDescriptor(Touch.prototype,'identifier').get, slots=new Map();
@@ -54,6 +62,9 @@ for(const type of ['keydown','keyup'])addEventListener(type,e=>{const c=document
 // the game needs keyboard focus, and a click or tap is the first moment it may ask for it
 addEventListener('pointerdown',()=>document.getElementById('canvas').focus());
 addEventListener('contextmenu',e=>e.preventDefault());
+// two thumbs on the screen are not a pinch
+for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.cancelable&&e.touches.length>1)e.preventDefault()},{passive:false});
 // The size of the picture. A turning phone can report its old size for a while, and an app can show only part
 // of this page, so measure what is really on the screen and hand the engine that.
 const room=document.getElementById('room'),edge=document.getElementById('edge'),style=document.documentElement.style;
@@ -69,20 +80,23 @@ for(const kind of [window.Touch,window.MouseEvent])if(kind){
     Object.defineProperty(kind.prototype,'clientY',{configurable:true,enumerable:true,get(){return flip.on?flip.x-X.get.call(this):Y.get.call(this)}});
   }
 }
-window.krEdge={l:0,t:0,r:0,b:0,w:size.w,h:size.h,wide:false,look:()=>measure()};       // what the island and round corners cover, for the game
+window.krEdge={l:0,t:0,r:0,b:0,w:size.w,h:size.h,wide:false,told:'',look:()=>measure()};       // what the island and round corners cover, for the game
 for(const [name,key] of [['innerWidth','w'],['innerHeight','h']])try{Object.defineProperty(window,name,{configurable:true,get:()=>size[key]})}catch(e){}
 let shown=null;
 const measure=()=>{
   if(scrollX||scrollY)scrollTo(0,0);
   const r=room.getBoundingClientRect(),v=window.visualViewport;let x=0,y=0,w=r.width,h=r.height;
-  if(v&&Math.abs(v.scale-1)<.01){w=Math.min(w,v.width);h=Math.min(h,v.height)}
+  if(v&&v.width>80&&v.height>80){
+    // zoomed in by accident: fit into the part that can be seen
+    if(v.scale>1.01){x=Math.max(0,v.offsetLeft);y=Math.max(0,v.offsetTop)}
+    w=Math.min(w-x,v.width);h=Math.min(h-y,v.height)}
   if(shown&&Math.abs(shown.of.width-r.width)<1&&Math.abs(shown.of.height-r.height)<1){
-    const s=shown.part;x=Math.max(0,s.left);y=Math.max(0,s.top);w=Math.min(w-x,s.width);h=Math.min(h-y,s.height)}
+    const s=shown.part,a=Math.max(x,s.left),b=Math.max(y,s.top);w=Math.min(x+w,s.left+s.width)-a;h=Math.min(y+h,s.top+s.height)-b;x=a;y=b}
   w=Math.floor(w+.01);h=Math.floor(h+.01);if(w<80||h<80)return;
   const side=window.krEdge.wide&&h>w&&matchMedia('(pointer:coarse)').matches;
   flip.on=side;flip.x=x+w;flip.y=y;
   size.w=side?h:w;size.h=side?w:h;
-  for(const [k,n] of [['--x',side?x+w:x],['--y',y],['--w',size.w],['--h',size.h]])style.setProperty(k,n+'px');
+  for(const [k,n] of [['--x',x+(w-size.w)/2],['--y',y+(h-size.h)/2],['--w',size.w],['--h',size.h]])style.setProperty(k,n+'px');
   style.setProperty('--turn',side?'rotate(90deg)':'none');
   const c=getComputedStyle(edge),e=window.krEdge,px=k=>parseFloat(c[k])||0;
   let l=px('paddingLeft'),t=px('paddingTop'),q=px('paddingRight'),b=px('paddingBottom');
@@ -94,10 +108,12 @@ const measure=()=>{
   }
   if(side)[l,t,q,b]=[t,q,b,l];                        // the top of the phone is now the left of the picture
   e.l=l;e.t=t;e.r=q;e.b=b;e.w=size.w;e.h=size.h;
+  // for the Controls page, so that one picture of it tells what this phone shows
+  e.told=`${screen.width}x${screen.height} page ${Math.round(r.width)}x${Math.round(r.height)} seen ${w}x${h} at ${Math.round(x)},${Math.round(y)}${side?' side':''} edge ${[l,t,q,b].map(Math.round).join(' ')}${v&&Math.abs(v.scale-1)>.01?' zoom '+v.scale.toFixed(2):''}${window.top!==window?' framed':''}`;
 };
 const watch=window.IntersectionObserver&&new IntersectionObserver(list=>{
   const last=list[list.length-1],part=last.intersectionRect,of=last.boundingClientRect;
-  shown=part.width>of.width*.4&&part.height>of.height*.4?{part,of}:null;measure();
+  shown=part.width>140&&part.height>140?{part,of}:null;measure();
 },{threshold:Array.from({length:101},(_,i)=>i/100)});
 const look=()=>{measure();if(watch){watch.unobserve(room);watch.observe(room)}};      // asking again always brings a fresh answer
 const again=()=>{look();for(const ms of [60,200,450,900,1600])setTimeout(look,ms)};

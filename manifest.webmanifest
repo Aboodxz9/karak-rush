@@ -1,0 +1,17 @@
+{
+ "name": "Karak Rush",
+ "short_name": "Karak Rush",
+ "description": "Deliver karak across a paper Dubai before the clock runs out.",
+ "start_url": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#f6d9a6",
+ "theme_color": "#f6d9a6",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
