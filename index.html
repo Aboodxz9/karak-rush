@@ -34,7 +34,7 @@ canvas{position:fixed;left:var(--x,0);top:var(--y,0);width:var(--w,100%)!importa
 {
 const msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),load=document.getElementById('load');
 const fail=t=>{load.hidden=false;load.style.display='grid';msg.textContent=t};
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1856904,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3922268,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
 // some iPhones number fingers below zero, which the engine reads as "no finger": hand it 0, 1, 2 instead
 if(window.Touch){
   const real=Object.getOwnPropertyDescriptor(Touch.prototype,'identifier').get, slots=new Map();
@@ -42,6 +42,12 @@ if(window.Touch){
   Object.defineProperty(Touch.prototype,'identifier',{configurable:true,get(){return slot(real.call(this))}});
   const lift=e=>{const gone=[...e.changedTouches].map(t=>real.call(t));setTimeout(()=>gone.forEach(id=>slots.delete(id)))};
   for(const type of ['touchend','touchcancel'])addEventListener(type,lift,true);
+}
+// no music from a page that can't be seen
+const Sound=window.AudioContext||window.webkitAudioContext,made=[];
+if(Sound){
+  window.AudioContext=class extends Sound{constructor(...a){super(...a);made.push(this)}};
+  document.addEventListener('visibilitychange',()=>{for(const c of made)(document.hidden?c.suspend():c.resume()).catch(()=>{})});
 }
 // keys pressed while something else has the focus still reach the game
 for(const type of ['keydown','keyup'])addEventListener(type,e=>{const c=document.getElementById('canvas');if(e.target===c||!e.isTrusted)return;c.focus();c.dispatchEvent(new KeyboardEvent(type,e))},true);
