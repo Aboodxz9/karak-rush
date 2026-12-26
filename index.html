@@ -41,13 +41,15 @@ canvas{position:absolute!important;left:var(--x,0)!important;top:var(--y,0)!impo
 <body>
 <canvas id="canvas" tabindex="0" aria-label="Karak Rush game">Your browser can't show this game.</canvas>
 <div id="room"></div><div id="edge"></div>
-<div id="load" role="status"><h1 aria-label="Karak Rush"><b><span aria-hidden="true" style="color:#e4432d;transform:rotate(-3deg)">K</span><span aria-hidden="true" style="color:#e0690c;transform:rotate(2deg)">a</span><span aria-hidden="true" style="color:#1c86a8;transform:rotate(-2deg)">r</span><span aria-hidden="true" style="color:#e4432d;transform:rotate(3deg)">a</span><span aria-hidden="true" style="color:#2f9fa8;transform:rotate(-1deg)">k</span></b><b><span aria-hidden="true" style="color:#e0690c;transform:rotate(2deg)">R</span><span aria-hidden="true" style="color:#1c86a8;transform:rotate(-2deg)">u</span><span aria-hidden="true" style="color:#e4432d;transform:rotate(3deg)">s</span><span aria-hidden="true" style="color:#2f9fa8;transform:rotate(-1deg)">h</span></b></h1><div id="bar"><i></i></div><p id="msg">Unfolding the city…</p><p id="tip"><i></i>Turn your phone sideways</p></div>
-<script src="index.js"></script>
+<div id="load" role="status"><h1 aria-label="Karak Rush"><b><span aria-hidden="true" style="color:#e4432d;transform:rotate(-3deg)">K</span><span aria-hidden="true" style="color:#e0690c;transform:rotate(2deg)">a</span><span aria-hidden="true" style="color:#1c86a8;transform:rotate(-2deg)">r</span><span aria-hidden="true" style="color:#e4432d;transform:rotate(3deg)">a</span><span aria-hidden="true" style="color:#2f9fa8;transform:rotate(-1deg)">k</span></b><b><span aria-hidden="true" style="color:#e0690c;transform:rotate(2deg)">R</span><span aria-hidden="true" style="color:#1c86a8;transform:rotate(-2deg)">u</span><span aria-hidden="true" style="color:#e4432d;transform:rotate(3deg)">s</span><span aria-hidden="true" style="color:#2f9fa8;transform:rotate(-1deg)">h</span></b></h1><div id="bar"><i></i></div><p id="msg">Unfolding the city…</p><p id="app" hidden>Tap Share, then "Add to Home Screen", and it opens like an app, also without internet.</p>
+<script>if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)document.getElementById('app').hidden=false</script>
+<p id="tip"><i></i>Turn your phone sideways</p></div>
+<script src="v/fcbab1d043/index.js"></script>
 <script>
 {
 const msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),load=document.getElementById('load');
 const fail=t=>{load.hidden=false;load.style.display='grid';msg.textContent=t};
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7977380,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"v/fcbab1d043/index","experimentalVK":false,"fileSizes":{"v/fcbab1d043/index.pck":8541132,"v/fcbab1d043/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
 // some iPhones number fingers below zero, which the engine reads as "no finger": hand it 0, 1, 2 instead
 if(window.Touch){
   const real=Object.getOwnPropertyDescriptor(Touch.prototype,'identifier').get, slots=new Map();
@@ -142,6 +144,21 @@ else new Engine(config).startGame({onProgress:(now,total)=>{
   if(all>0){bar.style.width=Math.min(100,now/all*100)+'%';msg.textContent=now<all?'Loading '+mb(now)+' of '+mb(all)+' MB':'Starting…'}
 }}).then(()=>{load.style.display='none';document.getElementById('canvas').focus()},e=>fail('The game could not start: '+(e&&e.message||e)));
 }
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',async()=>{
+  try{
+    await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
+    const worker=await navigator.serviceWorker.ready,version='fcbab1d043',files=["v/fcbab1d043/index.audio.position.worklet.js", "v/fcbab1d043/index.audio.worklet.js", "v/fcbab1d043/index.js", "v/fcbab1d043/index.pck", "v/fcbab1d043/index.png", "v/fcbab1d043/index.wasm"];
+    navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.kept)window.krKept=e.data.kept});
+    const wait=setInterval(()=>{
+      if(document.getElementById('load').style.display!=='none')return;
+      clearInterval(wait);
+      if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+      setTimeout(()=>worker.active.postMessage({version,files}),4000);
+    },1000);
+  }catch(e){}
+});
 </script>
 </body>
 </html>
