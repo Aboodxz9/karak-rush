@@ -15,11 +15,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 :root{color-scheme:light}
-html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#f6d9a6;color:#17323c;font:600 17px/1.45 ui-rounded,system-ui,-apple-system,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#a8dae6;color:#17323c;font:600 17px/1.45 ui-rounded,system-ui,-apple-system,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:absolute!important;left:var(--x,0)!important;top:var(--y,0)!important;width:var(--w,100%)!important;height:var(--h,100%)!important;display:block;outline:0;touch-action:none;transform:var(--turn,none);transform-origin:50% 50%}
 #room,#edge{position:fixed;inset:0;visibility:hidden;pointer-events:none}
 #edge{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#ffe3bd 0 58%,#fbeccb 58% 66%,#f6dcae 66% 76%,#f0cf98 76%)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#a8dae6 0 58%,#c1e6ec 58% 66%,#dff0ed 66% 76%,#f4eee0 76%)}
 #load h1{margin:0;font-size:clamp(64px,21vw,128px);line-height:1;letter-spacing:.01em;font-weight:900;text-transform:uppercase;-webkit-text-stroke:.14em #fffdf6;paint-order:stroke fill;filter:drop-shadow(0 5px 0 rgba(23,50,60,.22))}
 #load h1 b{display:block;white-space:nowrap;font-weight:inherit}
 #load h1 span{display:inline-block}
@@ -42,7 +42,7 @@ canvas{position:absolute!important;left:var(--x,0)!important;top:var(--y,0)!impo
 {
 const msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),load=document.getElementById('load');
 const fail=t=>{load.hidden=false;load.style.display='grid';msg.textContent=t};
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6839848,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6951304,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
 // some iPhones number fingers below zero, which the engine reads as "no finger": hand it 0, 1, 2 instead
 if(window.Touch){
   const real=Object.getOwnPropertyDescriptor(Touch.prototype,'identifier').get, slots=new Map();
