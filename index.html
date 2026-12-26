@@ -29,6 +29,11 @@ canvas{position:absolute!important;left:var(--x,0)!important;top:var(--y,0)!impo
 #tip i{width:15px;height:26px;border:3px solid #17323c;border-radius:5px;animation:tip 2.4s ease-in-out infinite}
 @keyframes tip{0%,25%{transform:none}55%,85%{transform:rotate(-90deg)}100%{transform:none}}
 @media (orientation:portrait) and (pointer:coarse){#tip{display:flex}}
+#copy{position:fixed;inset:0;z-index:9;display:grid;grid-template-rows:1fr auto;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px));background:#fffaf0;touch-action:auto}
+#copy textarea{width:100%;box-sizing:border-box;border:2px solid #17323c;border-radius:6px;padding:10px;background:#fff;color:#17323c;font:500 16px/1.4 ui-rounded,system-ui,sans-serif;resize:none;-webkit-user-select:text;user-select:text}
+#copy p{margin:0;display:flex;gap:12px}
+#copy button{flex:1;padding:13px;border:0;border-radius:6px;background:#e4432d;color:#fffdf6;font:700 18px/1 ui-rounded,system-ui,sans-serif}
+#copy button+button{background:#17323c}
 #bar i{display:block;height:100%;width:0;background:#e4432d}
 </style>
 
@@ -42,7 +47,7 @@ canvas{position:absolute!important;left:var(--x,0)!important;top:var(--y,0)!impo
 {
 const msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),load=document.getElementById('load');
 const fail=t=>{load.hidden=false;load.style.display='grid';msg.textContent=t};
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6891256,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7407052,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, mb=n=>(n/1048576).toFixed(0);
 // some iPhones number fingers below zero, which the engine reads as "no finger": hand it 0, 1, 2 instead
 if(window.Touch){
   const real=Object.getOwnPropertyDescriptor(Touch.prototype,'identifier').get, slots=new Map();
@@ -58,7 +63,7 @@ if(Sound){
   document.addEventListener('visibilitychange',()=>{for(const c of made)(document.hidden?c.suspend():c.resume()).catch(()=>{})});
 }
 // keys pressed while something else has the focus still reach the game
-for(const type of ['keydown','keyup'])addEventListener(type,e=>{const c=document.getElementById('canvas');if(e.target===c||!e.isTrusted)return;c.focus();c.dispatchEvent(new KeyboardEvent(type,e))},true);
+for(const type of ['keydown','keyup'])addEventListener(type,e=>{const c=document.getElementById('canvas');if(e.target===c||!e.isTrusted||document.getElementById('copy'))return;c.focus();c.dispatchEvent(new KeyboardEvent(type,e))},true);
 // the game needs keyboard focus, and a click or tap is the first moment it may ask for it
 addEventListener('pointerdown',()=>document.getElementById('canvas').focus());
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -80,8 +85,19 @@ for(const kind of [window.Touch,window.MouseEvent])if(kind){
     Object.defineProperty(kind.prototype,'clientY',{configurable:true,enumerable:true,get(){return flip.on?flip.x-X.get.call(this):Y.get.call(this)}});
   }
 }
-window.krEdge={l:0,t:0,r:0,b:0,w:size.w,h:size.h,wide:false,told:'',look:()=>measure()};       // what the island and round corners cover, for the game
+window.krEdge={l:0,t:0,r:0,b:0,w:size.w,h:size.h,wide:false,told:'',friends:true,look:()=>measure(),copy:t=>copy(t)};       // what the island and round corners cover, for the game
 for(const [name,key] of [['innerWidth','w'],['innerHeight','h']])try{Object.defineProperty(window,name,{configurable:true,get:()=>size[key]})}catch(e){}
+// The list from the developer menu. A page in a frame may not be allowed to copy by itself, so the words are also shown to select.
+const copy=t=>{
+  const old=document.getElementById('copy');if(old)old.remove();
+  const box=document.createElement('div'),area=document.createElement('textarea'),row=document.createElement('p'),yes=document.createElement('button'),no=document.createElement('button');
+  box.id='copy';area.value=t;area.readOnly=true;yes.textContent='Copy';no.textContent='Close';row.append(yes,no);box.append(area,row);document.body.append(box);
+  const done=()=>{yes.textContent='Copied'};
+  const by=()=>{area.focus();area.select();area.setSelectionRange(0,t.length);try{if(document.execCommand('copy'))done()}catch(e){}};
+  yes.onclick=()=>{by();if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{})};
+  no.onclick=()=>{box.remove();canvas.focus()};
+  for(const type of ['touchstart','touchmove','touchend','pointerdown','mousedown','keydown'])box.addEventListener(type,e=>e.stopPropagation());
+};
 let shown=null;
 const measure=()=>{
   if(scrollX||scrollY)scrollTo(0,0);
